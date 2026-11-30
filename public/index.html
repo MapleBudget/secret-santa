@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="trattoria-ribbon" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-topbar">
+        <div class="hero-badge" data-text="heroBadge">🎄 HOLIDAY EDITION 🎄</div>
+        <button type="button" id="jingle-toggle-btn" class="jingle-btn" aria-pressed="false">
+          🔔 Jingle: OFF
+        </button>
+      </div>
+      <h1 data-text="siteName">Secret Santa</h1>
+    </div>
+
+    <div class="cast-marquee" aria-label="Featured Characters">
+      <div class="cast-track" id="cast-strip"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast / Alert Banner -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- View 1: Create or Join a Room -->
+    <section id="landing-view" class="grid-two">
+      <article class="card card-red">
+        <h2>🎅 Create a Secret Santa Group</h2>
+        <p class="muted">Start a room for your friends, family, or Discord server and share the invite link.</p>
+        <form id="create-room-form" class="stack">
+          <label class="field">
+            <span>Group Name</span>
+            <input type="text" id="create-room-name" placeholder="e.g. Family Christmas 2026" data-placeholder="groupNamePlaceholder" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span>Gift Budget (Optional)</span>
+            <input type="text" id="create-room-budget" placeholder="e.g. $25" data-placeholder="budgetPlaceholder" maxlength="60" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg" data-text="createButton">
+            🎄 Create Room &amp; Get Invite Link
+          </button>
+        </form>
+      </article>
+
+      <article class="card card-green">
+        <h2>🎟️ Join Existing Group</h2>
+        <p class="muted">Already have a room code from your group chat? Enter it below to jump in.</p>
+        <form id="join-room-form" class="stack">
+          <label class="field">
+            <span>Room Code</span>
+            <input
+              type="text"
+              id="join-room-code"
+              placeholder="e.g. SNOW42" data-placeholder="roomCodePlaceholder"
+              maxlength="20"
+              style="text-transform: uppercase"
+              required
+            />
+          </label>
+          <button type="submit" class="btn btn-secondary btn-lg" data-text="joinButton">
+            🎟️ Join Room
+          </button>
+        </form>
+      </article>
+    </section>
+
+    <!-- View 2: Inside a Room -->
+    <section id="room-view" hidden>
+      <!-- Room Header -->
+      <div class="room-header card">
+        <div class="room-header-main">
+          <div class="room-tags">
+            <span class="pill pill-code" id="room-code-pill">CODE: ---</span>
+            <span class="pill" id="room-status-pill">OPEN</span>
+            <span class="pill pill-budget" id="room-budget-pill" hidden></span>
+          </div>
+          <h2 id="room-title">Loading Room...</h2>
+        </div>
+        <div class="room-header-actions">
+          <button type="button" id="copy-invite-btn" class="btn btn-outline">🔗 Copy Invite Link</button>
+          <button type="button" id="refresh-room-btn" class="btn btn-outline">🔄 Refresh</button>
+          <button type="button" id="leave-room-btn" class="btn btn-ghost">← Switch Room</button>
+        </div>
+      </div>
+
+      <div class="room-layout">
+        <!-- Left Column: Auth / My Profile / Partner & Wishlist -->
+        <div class="stack-lg">
+          <!-- Not Logged In Card -->
+          <section id="auth-card" class="card">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab active" id="tab-signup" role="tab" aria-selected="true">
+                ✨ Sign Up
+              </button>
+              <button type="button" class="tab" id="tab-login" role="tab" aria-selected="false">
+                🔑 Returning User
+              </button>
+            </div>
+
+            <!-- Sign Up Form -->
+            <form id="signup-form" class="stack">
+              <div class="grid-two-tight">
+                <label class="field">
+                  <span>Your Name</span>
+                  <input type="text" id="signup-name" placeholder="e.g. Alex" data-placeholder="yourNamePlaceholder" maxlength="40" required />
+                </label>
+                <label class="field">
+                  <span>Secret PIN (keeps your draw private)</span>
+                  <input type="password" id="signup-pin" placeholder="2-20 chars" minlength="2" maxlength="20" required />
+                </label>
+              </div>
+
+              <div class="field">
+                <span>Choose Your Holiday Avatar</span>
+                <div id="signup-character-grid" class="character-grid"></div>
+              </div>
+
+              <label class="field">
+                <span>Optional Gift Wishlist</span>
+                <textarea
+                  id="signup-wishlist"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Enter your gift wishlist..."
+                ></textarea>
+              </label>
+
+              <div class="partner-box">
+                <label class="field">
+                  <span>Designate Your Partner (Excluded from drawing you)</span>
+                  <select id="signup-partner">
+                    <option value="">-- Decide later (once partner signs up) --</option>
+                  </select>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="signup-solo" />
+                  <span>I don't have a partner in this group (Solo)</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg" data-text="signupButton">
+                🎁 Join Secret Santa
+              </button>
+            </form>
+
+            <!-- Login Form -->
+            <form id="login-form" class="stack" hidden>
+              <label class="field">
+                <span>Your Name</span>
+                <input type="text" id="login-name" placeholder="Exact name you signed up with" required />
+              </label>
+              <label class="field">
+                <span>Secret PIN</span>
+                <input type="password" id="login-pin" placeholder="Your secret PIN" required />
+              </label>
+              <button type="submit" class="btn btn-secondary btn-lg" data-text="loginButton">
+                🔑 Log In to My Profile
+              </button>
+            </form>
+          </section>
+
+          <!-- Logged In Profile Card -->
+          <section id="profile-card" class="card" hidden>
+            <div class="profile-banner">
+              <div id="me-avatar" class="avatar-lg"></div>
+              <div class="profile-info">
+                <div class="profile-top">
+                  <h3 id="me-name">Participant</h3>
+                  <button type="button" id="logout-btn" class="btn btn-sm btn-ghost">Log Out</button>
+                </div>
+                <p id="me-character-label" class="character-tag"></p>
+              </div>
+            </div>
+
+            <form id="update-profile-form" class="stack">
+              <div id="me-partner-section" class="partner-box">
+                <div class="partner-header">
+                  <strong>💑 Partner Exclusion</strong>
+                  <span id="me-partner-status" class="pill pill-sm"></span>
+                </div>
+                <p class="muted small">
+                  Your designated partner will be <strong>excluded from drawing you</strong> (and you from drawing them).
+                  If they haven't joined yet, wait for them to sign up and select them here.
+                </p>
+                <label class="field">
+                  <span>Designated Partner</span>
+                  <select id="me-partner-select"></select>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="me-solo-checkbox" />
+                  <span>Confirm no partner (Solo participant)</span>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Your Gift Wishlist (Optional)</span>
+                <textarea
+                  id="me-wishlist"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Enter your gift wishlist..."
+                ></textarea>
+              </label>
+
+              <div class="field">
+                <span>Switch Character</span>
+                <div id="me-character-grid" class="character-grid compact"></div>
+              </div>
+
+              <button type="submit" class="btn btn-secondary">💾 Save Profile &amp; Partner</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Right Column: Readiness + Draw + Roster -->
+        <div class="stack-lg">
+          <!-- Draw Action Card -->
+          <section class="card card-gold draw-card">
+            <div class="draw-header">
+              <div>
+                <h2>🎁 The Secret Santa Draw</h2>
+                <p id="readiness-message" class="muted">Checking group readiness...</p>
+              </div>
+              <div id="readiness-counter" class="counter-badge">0 / 0</div>
+            </div>
+
+            <div class="draw-actions">
+              <button type="button" id="draw-btn" class="btn btn-draw btn-lg" disabled>
+                🎁 DRAW MY SECRET SANTA!
+              </button>
+              <p id="draw-hint" class="muted small">
+                Log in or sign up on the left, then click once everyone is registered and partners are designated.
+              </p>
+            </div>
+          </section>
+
+          <!-- Participants Roster -->
+          <section class="card">
+            <div class="roster-header">
+              <h3>👥 Registered Squad (<span id="participant-count">0</span>)</h3>
+            </div>
+            <ul id="participants-list" class="participants-list"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Accessible Reveal Modal -->
+  <dialog id="reveal-dialog" class="reveal-dialog">
+    <div class="reveal-content">
+      <button type="button" id="close-reveal-btn" class="dialog-close" aria-label="Close reveal modal">✕</button>
+      <div class="reveal-kicker" data-text="revealKicker">🎄 THE ELVES HAVE SPOKEN! 🎄</div>
+      <h2>You are Secret Santa for...</h2>
+      <div class="reveal-card">
+        <div id="reveal-avatar" class="reveal-avatar"></div>
+        <h3 id="reveal-name" class="reveal-name"></h3>
+        <div id="reveal-character" class="character-tag"></div>
+      </div>
+      <div class="reveal-wishlist-box">
+        <h4>📝 Their Wishlist</h4>
+        <p id="reveal-wishlist"></p>
+      </div>
+      <button type="button" id="done-reveal-btn" class="btn btn-primary btn-lg" data-text="revealDone">
+        🤫 Got It! (Keep It Secret)
+      </button>
+    </div>
+  </dialog>
+
+  <div id="float-stage" class="float-stage" aria-hidden="true"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

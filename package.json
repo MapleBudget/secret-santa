@@ -1,0 +1,21 @@
+{
+  "name": "secret-santa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:local": "node server-local.mjs",
+    "deploy": "wrangler deploy",
+    "check": "node scripts/check-characters.mjs",
+    "test": "node scripts/check-characters.mjs && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "description": "A free, self-hosted Secret Santa app with partner exclusions, wishlists and your own characters. Runs on the Cloudflare free plan.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5"
+  }
+}
