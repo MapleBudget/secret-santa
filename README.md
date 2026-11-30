@@ -1,75 +1,27 @@
 # 🎅 Secret Santa
 
-A free Secret Santa app that you host yourself. You make a room, share the link, and everyone signs up with a name and a secret PIN. When everyone has joined, one tap runs a fair draw. Partners never draw each other, and each person sees only their own match.
+**Run your family's or office's Secret Santa in two minutes, on a site you own, with characters you make.**
 
-**It runs entirely on Cloudflare's free plan,** including the database, so you never pay anything or set up a server. You can also make it yours with your own characters, name and text.
+Make a room and drop the link in the group chat. Everyone joins with their name, a secret PIN and a character. When the last person is in, one tap does the draw. Couples never get each other, nobody gets themselves, and each person only ever sees their own match and that person's wishlist.
 
-**[Live demo](https://secretsanta.mvci.holdings)** (running the Italian Brainrot pack)
+No sign-ups, no ads, no one else's servers holding your group's names.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MapleBudget/secret-santa)
+**[Try the live demo →](https://secretsanta.mvci.holdings)**
 
-<p>
-  <img src="docs/screenshots/starter-1-landing.webp" width="200" alt="Landing page with the starter pack" />
-  <img src="docs/screenshots/starter-4-signup.webp" width="200" alt="Sign up and pick a character" />
-  <img src="docs/screenshots/starter-3-reveal.webp" width="200" alt="The reveal" />
-  <img src="docs/screenshots/brainrot-2-room.webp" width="200" alt="A room using the Italian Brainrot pack" />
-</p>
+![A room using the Italian Brainrot character pack](docs/screenshots/brainrot-2-room.webp)
+
+| The reveal | Make it yours: the built-in emoji characters |
+|---|---|
+| ![The reveal screen](docs/screenshots/brainrot-3-reveal.webp) | ![Signing up with the starter emoji characters](docs/screenshots/starter-4-signup.webp) |
 
 ## Features
 
-- **No accounts.** People join with a name and a PIN. Each PIN is stored hashed, and it keeps everyone else from peeking at your draw.
-- **Partner exclusions.** Each person can name a partner, and partners never draw each other. Anyone without a partner ticks "Solo".
-- **Wishlists.** Everyone can add or edit a wishlist, and the person who draws them sees it in the reveal.
-- **A fair draw.** Nobody draws themselves, and every rule is respected. The draw is saved in a single transaction and can't be redone.
-- **Your own characters.** Each person picks a character. The app ships with an emoji pack that needs no images, plus an Italian Brainrot pack as an example. You can add characters in a few minutes.
-- **Free hosting.** The front end, API and database all run on Cloudflare's free plan.
-
-## Why Cloudflare? It's Free, Backend Included
-
-We recommend deploying on Cloudflare because its free Workers plan runs the **whole app**: the website, the API and the database. The database is a [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/), so there's no database service to sign up for, nothing to configure and no bill. Cloudflare creates it for you the first time you deploy.
-
-What the free plan gives you:
-
-| | Free Plan |
-|---|---|
-| Requests | 100,000 a day |
-| Database storage | 5 GB per account (1 GB per Durable Object) |
-| Static files (pages, images) | Free and unlimited |
-| Cost | $0, no credit card needed |
-
-A Secret Santa room takes up a few kilobytes, so a family, friend group or office will never come close to these limits. See Cloudflare's [Durable Objects limits](https://developers.cloudflare.com/durable-objects/platform/limits/) and the [free plan announcement](https://developers.cloudflare.com/changelog/2025-04-07-durable-objects-free-tier/).
-
-All you need is a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
-
-## Deploy
-
-### Option 1: The Button
-
-Click **Deploy to Cloudflare** above. Cloudflare copies this repo to your GitHub account, builds the project and gives you a link like `secret-santa.<you>.workers.dev`. Each push to your copy redeploys the site.
-
-### Option 2: The Command Line
-
-You need [Node.js](https://nodejs.org) 22.5 or newer.
-
-```bash
-git clone https://github.com/MapleBudget/secret-santa.git
-cd secret-santa
-npm install
-npx wrangler login     # Opens your browser once to connect your Cloudflare account
-npm run deploy
-```
-
-Wrangler prints your site's link when it's done. That's it: no database to create and no secret to set.
-
-To use your own domain, uncomment the `[[routes]]` block at the bottom of `wrangler.toml` and put in a domain that's already on your Cloudflare account.
-
-## Run It On Your Computer
-
-```bash
-npm run dev:local      # Plain Node, no Cloudflare login needed: http://localhost:8787
-npm run dev            # The real Cloudflare runtime, locally: http://localhost:8787
-npm test               # Checks your characters, then runs the tests
-```
+- **No accounts.** People join with a name and a PIN. The PIN is stored hashed, and it stops anyone from peeking at someone else's draw.
+- **Couples are kept apart.** Each person can name a partner, and partners never draw each other. Everyone else ticks "Solo".
+- **Wishlists.** Everyone can add or edit a wishlist, and their Secret Santa sees it in the reveal.
+- **A fair draw.** Every rule is respected, and the draw is saved in one go. Nobody can redo it until they get the person they wanted.
+- **Your own characters.** It comes with 8 emoji characters that need no images, plus the Italian Brainrot cast as an example. Swap in your family's faces or your office's in-jokes in a few minutes.
+- **Costs nothing to run.** The whole app, including the database, fits in a free hosting tier (see [Hosting](#hosting)).
 
 ## Make It Yours
 
@@ -97,9 +49,45 @@ The characters live in **packs** in the `characters/` folder:
 - **`starter`** (the default) has 8 emoji characters and needs no images.
 - **`brainrot`** is the original Italian Brainrot cast, with pictures.
 
-To switch packs, change `pack` in `santa.config.js`. To add your own characters, or a whole new pack with your family's faces or your office's in-jokes, follow the **[character guide](docs/CHARACTERS.md)**. It takes about five minutes.
+To switch packs, change `pack` in `santa.config.js`. To add your own characters or a whole new pack, follow the **[character guide](docs/CHARACTERS.md)**. It takes about five minutes.
 
 > **Pick your pack before you share room links.** People's chosen characters are saved by id, so switching packs after people join resets them to the first character.
+
+## Hosting
+
+The app is a Cloudflare Worker: plain HTML, CSS and JS for the front end, a small API, and a SQLite database in a [Durable Object](https://developers.cloudflare.com/durable-objects/). We built it this way because there's no server to manage and the whole thing fits in Cloudflare's free tier, database included. For reference, the free tier allows 100,000 requests a day and 5 GB of storage ([limits](https://developers.cloudflare.com/durable-objects/platform/limits/)), and a Secret Santa room takes up a few kilobytes.
+
+Every copy runs in **your own** Cloudflare account, with its own database. Nothing is shared with us or with anyone else who deploys it.
+
+### Deploy From The Command Line
+
+You need [Node.js](https://nodejs.org) 22.5 or newer and a free Cloudflare account.
+
+```bash
+git clone https://github.com/MapleBudget/secret-santa.git
+cd secret-santa
+npm install
+npx wrangler login     # Opens your browser once to connect your Cloudflare account
+npm run deploy
+```
+
+Wrangler prints your site's link (`secret-santa.<you>.workers.dev`) when it's done. You don't need to create a database or set a secret; both are set up on the first run.
+
+To use your own domain, uncomment the `[[routes]]` block at the bottom of `wrangler.toml`.
+
+### Or Deploy In One Click
+
+If you'd rather not use the command line, this copies the repo to your GitHub and deploys it to your Cloudflare account:
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MapleBudget/secret-santa)
+
+## Run It On Your Computer
+
+```bash
+npm run dev:local      # Plain Node, no Cloudflare login needed: http://localhost:8787
+npm run dev            # The real Cloudflare runtime, locally: http://localhost:8787
+npm test               # Checks your characters, then runs the tests
+```
 
 ## How It Works
 
