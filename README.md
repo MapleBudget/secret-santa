@@ -6,7 +6,7 @@ Make a room and drop the link in the group chat. Everyone joins with their name,
 
 No sign-ups, no ads, no one else's servers holding your group's names.
 
-**[Try the live demo →](https://secretsanta.mvci.holdings)**
+**[Try The Live Demo →](https://secretsanta.mvci.holdings)**
 
 ![A room using the Italian Brainrot character pack](docs/screenshots/brainrot-2-room.webp)
 
