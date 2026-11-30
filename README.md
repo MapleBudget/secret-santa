@@ -23,6 +23,16 @@ No sign-ups, no ads, no one else's servers holding your group's names.
 - **Your own characters.** It comes with 8 emoji characters that need no images, plus the Italian Brainrot cast as an example. Swap in your family's faces or your office's in-jokes in a few minutes.
 - **Costs nothing to run.** The whole app, including the database, fits in a free hosting tier (see [Hosting](#hosting)).
 
+## Set It Up With Claude Code
+
+This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`secret-santa`](.claude/skills/secret-santa/SKILL.md), that knows how to deploy, customize and fix this app. Open the folder in Claude Code and ask something like:
+
+- "Deploy this to my Cloudflare account"
+- "Call it The Smith Family Secret Santa and make a pack with our dogs as the characters"
+- "Put it on santa.example.com"
+
+It walks through the login, deploys, checks the live site with a smoke test, and handles the common errors for you.
+
 ## Make It Yours
 
 ### Name And Text

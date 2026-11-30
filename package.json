@@ -8,6 +8,7 @@
     "dev:local": "node server-local.mjs",
     "deploy": "wrangler deploy",
     "check": "node scripts/check-characters.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
     "test": "node scripts/check-characters.mjs && node --test tests/*.test.mjs"
   },
   "devDependencies": {
