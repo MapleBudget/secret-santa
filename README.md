@@ -52,6 +52,18 @@ export default {
 
 Every text key you can change, with its default, is listed in `DEFAULT_TEXT` in [`src/config.js`](src/config.js).
 
+### AI Instructions
+
+Every copy serves an `/ai-instructions` page and an `/llms.txt` file so AI assistants describe your site correctly. They're rendered by the Worker from [`src/ai-instructions.js`](src/ai-instructions.js), using these variables in the `[vars]` block of `wrangler.toml`:
+
+| Variable | What it sets | Default |
+|---|---|---|
+| `SITE_URL` | Your site's address, used in every link | `https://secretsanta.mvci.holdings` |
+| `SITE_OWNER` | Who runs this copy | `Nelson Lee` |
+| `SITE_OWNER_URL` | Where the owner's name links to (optional) | None |
+
+Leave them unset and the pages describe the live demo. Set either `SITE_URL` or `SITE_OWNER` and they describe your copy, "run by" you, while keeping the credits to Harry Brown and Nelson Lee. `npm run dev:local` reads the same names from your shell environment.
+
 ### Characters
 
 The characters live in **packs** in the `characters/` folder:

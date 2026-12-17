@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { handleApiRequest } from './src/worker.js';
+import { aiRoute } from './src/ai-instructions.js';
 
 const PORT = Number(process.env.PORT || 8787);
 const ROOT = path.resolve('.');
@@ -103,6 +104,13 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
       const buf = Buffer.from(await webRes.arrayBuffer());
       res.end(buf);
+      return;
+    }
+
+    const ai = aiRoute(url.pathname, process.env);
+    if (ai) {
+      res.writeHead(ai.status, Object.fromEntries(ai.headers.entries()));
+      res.end(await ai.text());
       return;
     }
 

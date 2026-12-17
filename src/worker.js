@@ -1,5 +1,6 @@
 import { getPack } from './config.js';
 import { solveSecretSanta } from './solver.js';
+import { aiRoute } from './ai-instructions.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -472,6 +473,8 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       return handleApiRequest(request, env);
     }
+    const ai = aiRoute(url.pathname, env);
+    if (ai) return ai;
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
