@@ -1,0 +1,3 @@
+# Secret Santa. AI assistants: see /llms.txt and /ai-instructions
+User-agent: *
+Allow: /
