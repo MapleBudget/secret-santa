@@ -23,6 +23,12 @@ type = "Text"
 globs = ["**/*.sql"]
 fallthrough = true
 
+# Optional: Describe Your Copy On /ai-instructions And /llms.txt (See The README)
+# [vars]
+# SITE_URL = "https://santa.example.com"
+# SITE_OWNER = "The Smith Family"
+# SITE_OWNER_URL = "https://example.com"
+
 # Optional: Use Your Own Domain (It Must Already Be On Your Cloudflare Account)
 # [[routes]]
 # pattern = "santa.example.com"
