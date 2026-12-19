@@ -1,0 +1,74 @@
+# Deploys The Live Demo At secretsanta.mvci.holdings (wrangler.mvci.toml). Gated: Manual Run Only, And Each Run Waits
+# For A Reviewer On The "production" Environment, Because The Demo Holds Real Rooms, Names And Wishlists.
+# Forks Of This Repo Skip It; To Deploy Your Own Copy, See "Deploy From The Command Line" In The README.
+name: Deploy Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Deploy main, or roll back to an earlier version
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      version_id:
+        description: "Rollback only: the Worker version ID to go back to (leave empty for the previous version)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-secret-santa
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.repository == 'MapleBudget/secret-santa' && inputs.action == 'deploy'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy
+    needs: ci
+    if: github.repository == 'MapleBudget/secret-santa' && inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy -c wrangler.mvci.toml --message "GitHub Actions run ${{ github.run_id }}"
+
+  rollback:
+    name: Rollback
+    if: github.repository == 'MapleBudget/secret-santa' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check The Version ID
+        env:
+          VERSION_ID: ${{ inputs.version_id }}
+        run: |
+          if [ -n "$VERSION_ID" ] && ! [[ "$VERSION_ID" =~ ^[0-9a-f-]{8,36}$ ]]; then
+            echo "::error::version_id must be a Worker version ID (from 'wrangler deployments list'), or empty."
+            exit 1
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: rollback ${{ inputs.version_id }} -c wrangler.mvci.toml --message "Rollback from GitHub Actions run ${{ github.run_id }}" --yes
